@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Autovaihtolaskuri</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #f7f6f3;
+  --surface:   #ffffff;
+  --surface2:  #f0efe9;
+  --border:    #e4e2da;
+  --border2:   #ccc9be;
+  --text:      #1c1b18;
+  --muted:     #7a7869;
+  --diesel-c:  #c45e1a;
+  --petrol-c:  #2563c4;
+  --ev-c:      #0f8f64;
+  --diesel-bg: #fff4ed;
+  --petrol-bg: #eef3ff;
+  --ev-bg:     #edfaf4;
+  --diesel-bd: #f9c9a3;
+  --petrol-bd: #b3c8f9;
+  --ev-bd:     #87dfc0;
+  --accent:    #1c1b18;
+  --radius:    16px;
+  --shadow:    0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.05);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ── Hero ── */
+.hero {
+  background: var(--text);
+  color: #fff;
+  padding: 3.5rem 2rem 3rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 120%, rgba(255,255,255,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.5);
+  margin-bottom: 1rem;
+}
+.hero-eyebrow span { width: 20px; height: 1px; background: rgba(255,255,255,0.3); display: inline-block; }
+.hero h1 {
+  font-family: 'Instrument Serif', serif;
+  font-size: clamp(2.4rem, 7vw, 4rem);
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+  color: #fff;
+  margin-bottom: 0.75rem;
+}
+.hero-sub {
+  font-size: 14px;
+  color: rgba(255,255,255,0.5);
+  font-weight: 400;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+/* ── Layout ── */
+.container {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 5rem;
+}
+
+/* ── Section label ── */
+.section-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 2rem 0 0.75rem;
+}
+
+/* ── Controls ── */
+.controls {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 0.5rem;
+}
+.controls.two { grid-template-columns: 1fr 1fr; }
+@media(max-width:640px){
+  .controls, .controls.two { grid-template-columns: 1fr; }
+}
+
+.ctrl {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+  transition: border-color 0.15s;
+}
+.ctrl:hover { border-color: var(--border2); }
+.ctrl label {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.ctrl input[type=range] {
+  width: 100%;
+  -webkit-appearance: none;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--border);
+  outline: none;
+  margin-bottom: 6px;
+  cursor: pointer;
+}
+.ctrl input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--text);
+  cursor: pointer;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.15), 0 2px 6px rgba(0,0,0,0.15);
+  transition: transform 0.15s;
+}
+.ctrl input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+.ctrl .val {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+/* ── Divider ── */
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 1.75rem 0 0;
+}
+
+/* ── Tabs ── */
+.tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 4px;
+  margin: 1.5rem 0 1.25rem;
+  width: fit-content;
+  box-shadow: var(--shadow);
+}
+.tab {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 20px;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.tab.active {
+  background: var(--text);
+  color: #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+}
+
+/* ── Car cards ── */
+.cars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 1rem;
+}
+@media(max-width:700px){ .cars { grid-template-columns: 1fr; } }
+
+.car {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  box-shadow: var(--shadow);
+  transition: box-shadow 0.2s, border-color 0.2s;
+  position: relative;
+}
+.car.winner {
+  box-shadow: 0 0 0 2px var(--win-c), 0 4px 20px rgba(0,0,0,0.08);
+  border-color: transparent;
+}
+.car-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.car-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 100px;
+}
+.car-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  margin: 8px 0 0;
+  letter-spacing: -0.01em;
+}
+.car-sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 1px;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 12px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+  gap: 6px;
+}
+.row:last-child { border-bottom: none; }
+.row .r-label { color: var(--muted); flex: 1; }
+.row .r-val { color: var(--text); font-weight: 600; white-space: nowrap; }
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 16px;
+  font-weight: 800;
+  padding: 10px 0 0;
+  margin-top: 6px;
+  border-top: 2px solid var(--border);
+  letter-spacing: -0.02em;
+}
+
+/* ── Winner bar ── */
+.winner-bar {
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin: 1rem 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.winner-bar .wb-label { font-size: 13px; font-weight: 600; }
+.winner-bar .wb-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.winner-bar .wb-nums { text-align: right; }
+.winner-bar .wb-yr { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+.winner-bar .wb-mo { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+/* ── Ranking ── */
+.ranking {
+  display: flex;
+  gap: 8px;
+  margin: 1rem 0;
+  flex-wrap: wrap;
+}
+.rank-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 6px 14px 6px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: var(--shadow);
+}
+.rank-num {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--text);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ── Warn ── */
+.warn-box {
+  background: #fffbeb;
+  border: 1px solid #f5d87a;
+  border-radius: 12px;
+  padding: 11px 15px;
+  font-size: 12px;
+  color: #7a5c00;
+  line-height: 1.6;
+  margin-bottom: 0.5rem;
+}
+
+/* ── Chart ── */
+.chart-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  box-shadow: var(--shadow);
+  margin-bottom: 1rem;
+}
+.chart-legend {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.legend-item {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 12px; font-weight: 500; color: var(--muted);
+}
+.legend-line {
+  width: 20px; height: 3px; border-radius: 2px;
+}
+.chart-inner { position: relative; height: 210px; }
+
+/* ── Assumptions ── */
+.assumptions {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.8;
+  box-shadow: var(--shadow);
+}
+.assumptions strong { color: var(--text); font-weight: 600; }
+
+/* ── Footer ── */
+.footer {
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-eyebrow"><span></span>Suomi · 2026<span></span></div>
+  <h1>Autovaihtolaskuri</h1>
+  <p class="hero-sub">Vertaile dieselin, bensiinin ja sähkön kokonaiskustannuksia omilla luvuillasi</p>
+</div>
+
+<div class="container">
+
+  <div class="section-label">Ajotiedot</div>
+  <div class="controls two">
+    <div class="ctrl">
+      <label>Vuosikilometrit</label>
+      <input type="range" id="km" min="10000" max="50000" step="1000" value="27500">
+      <div class="val" id="km-val">27 500 km/v</div>
+    </div>
+    <div class="ctrl">
+      <label>Omistusaika</label>
+      <input type="range" id="years" min="1" max="15" step="1" value="7">
+      <div class="val" id="years-val">7 vuotta</div>
+    </div>
+  </div>
+
+  <div class="section-label">Energian hinta</div>
+  <div class="controls">
+    <div class="ctrl">
+      <label>Dieselin hinta (€/l)</label>
+      <input type="range" id="diesel" min="1.60" max="2.60" step="0.01" value="2.00">
+      <div class="val" id="diesel-val">2,00 €/l</div>
+    </div>
+    <div class="ctrl">
+      <label>Bensiinin hinta (€/l)</label>
+      <input type="range" id="petrol" min="1.60" max="2.60" step="0.01" value="1.90">
+      <div class="val" id="petrol-val">1,90 €/l</div>
+    </div>
+    <div class="ctrl">
+      <label>Kotisähkö (€/kWh)</label>
+      <input type="range" id="elec" min="0.10" max="0.50" step="0.01" value="0.22">
+      <div class="val" id="elec-val">0,22 €/kWh</div>
+    </div>
+  </div>
+
+  <div class="section-label">Hankintahinnat</div>
+  <div class="controls">
+    <div class="ctrl">
+      <label>Dieselauto – hankintahinta</label>
+      <input type="range" id="dprice" min="0" max="60000" step="500" value="0">
+      <div class="val" id="dprice-val">0 €</div>
+    </div>
+    <div class="ctrl">
+      <label>Bensa-auto – hankintahinta</label>
+      <input type="range" id="pprice" min="0" max="60000" step="500" value="18000">
+      <div class="val" id="pprice-val">18 000 €</div>
+    </div>
+    <div class="ctrl">
+      <label>Sähköauto – hankintahinta</label>
+      <input type="range" id="evprice" min="0" max="80000" step="500" value="36000">
+      <div class="val" id="evprice-val">36 000 €</div>
+    </div>
+  </div>
+
+  <div class="section-label">Muut tiedot</div>
+  <div class="controls">
+    <div class="ctrl">
+      <label>Dieselin kulutus (l/100km)</label>
+      <input type="range" id="dcons" min="4.0" max="15.0" step="0.1" value="10.0">
+      <div class="val" id="dcons-val">10,0 l/100km</div>
+    </div>
+    <div class="ctrl">
+      <label>Bensiinin kulutus (l/100km)</label>
+      <input type="range" id="pcons" min="4.0" max="15.0" step="0.1" value="8.0">
+      <div class="val" id="pcons-val">8,0 l/100km</div>
+    </div>
+    <div class="ctrl">
+      <label>Sähköauton kuukausierä (€/kk)</label>
+      <input type="range" id="carpayment" min="0" max="400" step="20" value="0">
+      <div class="val" id="carpayment-val">0 €/kk</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="tabs">
+    <button class="tab active" onclick="setView('yearly', this)">Per vuosi</button>
+    <button class="tab" onclick="setView('total', this)">Koko omistusaika</button>
+  </div>
+
+  <div class="cars" id="cars"></div>
+
+  <div id="ranking-wrap"></div>
+  <div id="winner-bar"></div>
+  <div id="warn-box"></div>
+
+  <div class="section-label">Kumulatiiviset kustannukset</div>
+  <div class="chart-wrap">
+    <div class="chart-legend">
+      <div class="legend-item"><div class="legend-line" style="background:#c45e1a"></div>Dieselauto</div>
+      <div class="legend-item"><div class="legend-line" style="background:#2563c4"></div>Bensa-auto</div>
+      <div class="legend-item"><div class="legend-line" style="background:#0f8f64"></div>Sähköauto</div>
+    </div>
+    <div class="chart-inner"><canvas id="lineChart"></canvas></div>
+  </div>
+
+  <div class="section-label">Laskentaoletukset</div>
+  <div class="assumptions">
+    <strong>Dieselauto:</strong> Kulutus liukusäätimellä · Vakuutus ~900 €/v · Ajoneuvovero + diesellisä ~480 €/v · Huolto ~1 100 €/v<br>
+    <strong>Bensa-auto:</strong> Kulutus liukusäätimellä · Vakuutus ~850 €/v · Ajoneuvovero ~300 €/v · Huolto ~850 €/v<br>
+    <strong>Sähköauto:</strong> 18 kWh/100 km · 80 % kotilataus valitulla hinnalla, 20 % julkinen lataus à 0,45 €/kWh · Vakuutus ~1 100 €/v · Ajoneuvovero ~160 €/v · Huolto ~350 €/v<br><br>
+    Arvonalenemista ei ole huomioitu. Hinnat oletetaan vakioiksi; EU:n ETS-polttoainelisä todennäköisesti vuodesta 2027 alkaen.
+  </div>
+
+  <div class="footer">Autovaihtolaskuri · Luvut ovat arvioita — tarkista ajantasaiset hinnat ennen päätöksentekoa.</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+let view = 'yearly';
+let chartInst = null;
+
+function setView(v, el) {
+  view = v;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  update();
+}
+
+function fmt(n) { return Math.round(n).toLocaleString('fi-FI') + ' €'; }
+function fi(n, d=2) { return n.toFixed(d).replace('.', ','); }
+
+function calc() {
+  const km   = +document.getElementById('km').value;
+  const yrs  = +document.getElementById('years').value;
+  const dPr  = +document.getElementById('diesel').value;
+  const pPr  = +document.getElementById('petrol').value;
+  const ePr  = +document.getElementById('elec').value;
+  const dBuy = +document.getElementById('dprice').value;
+  const pBuy = +document.getElementById('pprice').value;
+  const eBuy = +document.getElementById('evprice').value;
+  const dCons= +document.getElementById('dcons').value;
+  const pCons= +document.getElementById('pcons').value;
+  const cpay = +document.getElementById('carpayment').value;
+
+  // Diesel
+  const dFuel  = km * dCons / 100 * dPr;
+  const dIns=900, dTax=480, dMaint=1100;
+  const dYearly = dFuel + dIns + dTax + dMaint;
+  const dTotal  = dBuy + dYearly * yrs;
+
+  // Petrol
+  const pFuel  = km * pCons / 100 * pPr;
+  const pIns=850, pTax=300, pMaint=850;
+  const pYearly = pFuel + pIns + pTax + pMaint;
+  const pTotal  = pBuy + pYearly * yrs;
+
+  // EV
+  const eHome  = km * 0.80 * 18 / 100 * ePr;
+  const ePub   = km * 0.20 * 18 / 100 * 0.45;
+  const eFuel  = eHome + ePub;
+  const eIns=1100, eTax=160, eMaint=350;
+  const ePay   = cpay * 12;
+  const eYearly= eFuel + eIns + eTax + eMaint + ePay;
+  const eTotal = eBuy + eYearly * yrs;
+
+  const yearArr = Array.from({length:16},(_,i)=>i);
+
+  return { km, yrs, dCons, pCons, cpay,
+    dBuy, pBuy, eBuy,
+    dFuel, dIns, dTax, dMaint, dYearly, dTotal,
+    pFuel, pIns, pTax, pMaint, pYearly, pTotal,
+    eFuel, eIns, eTax, eMaint, ePay, eYearly, eTotal,
+    yearArr,
+    dCum: yearArr.map(y => dBuy + dYearly * y),
+    pCum: yearArr.map(y => pBuy + pYearly * y),
+    eCum: yearArr.map(y => eBuy + eYearly * y),
+  };
+}
+
+const CARS = [
+  { key:'d', label:'Dieselauto',  sub:'diesel',   icon:'⛽', color:'#c45e1a', bg:'#fff4ed', bd:'#f9c9a3', winC:'#c45e1a' },
+  { key:'p', label:'Bensa-auto',  sub:'bensiini',  icon:'🔵', color:'#2563c4', bg:'#eef3ff', bd:'#b3c8f9', winC:'#2563c4' },
+  { key:'e', label:'Sähköauto',   sub:'sähkö',     icon:'⚡', color:'#0f8f64', bg:'#edfaf4', bd:'#87dfc0', winC:'#0f8f64' },
+];
+
+function makeRows(d, key, isTotal) {
+  if (key === 'd') return [
+    ['Hankintahinta',         isTotal ? fmt(d.dBuy)                         : '—'],
+    [`Polttoaine (${fi(d.dCons,1)} l/100km)`, fmt(isTotal ? d.dFuel*d.yrs  : d.dFuel)],
+    ['Vakuutus',              fmt(isTotal ? d.dIns*d.yrs                    : d.dIns)],
+    ['Ajoneuvovero',          fmt(isTotal ? d.dTax*d.yrs                    : d.dTax)],
+    ['Huolto ja korjaukset',  fmt(isTotal ? d.dMaint*d.yrs                  : d.dMaint)],
+  ];
+  if (key === 'p') return [
+    ['Hankintahinta',         isTotal ? fmt(d.pBuy)                         : '—'],
+    [`Polttoaine (${fi(d.pCons,1)} l/100km)`, fmt(isTotal ? d.pFuel*d.yrs  : d.pFuel)],
+    ['Vakuutus',              fmt(isTotal ? d.pIns*d.yrs                    : d.pIns)],
+    ['Ajoneuvovero',          fmt(isTotal ? d.pTax*d.yrs                    : d.pTax)],
+    ['Huolto ja korjaukset',  fmt(isTotal ? d.pMaint*d.yrs                  : d.pMaint)],
+  ];
+  // ev
+  const rows = [
+    ['Hankintahinta',         isTotal ? fmt(d.eBuy)                         : '—'],
+    ['Lataus',                fmt(isTotal ? d.eFuel*d.yrs                   : d.eFuel)],
+    ['Vakuutus',              fmt(isTotal ? d.eIns*d.yrs                    : d.eIns)],
+    ['Ajoneuvovero',          fmt(isTotal ? d.eTax*d.yrs                    : d.eTax)],
+    ['Huolto ja korjaukset',  fmt(isTotal ? d.eMaint*d.yrs                  : d.eMaint)],
+  ];
+  if (d.ePay > 0) rows.push(['Kuukausierät', fmt(isTotal ? d.ePay*d.yrs : d.ePay)]);
+  return rows;
+}
+
+function getTotal(d, key, isTotal) {
+  if (key==='d') return isTotal ? d.dTotal : d.dYearly;
+  if (key==='p') return isTotal ? d.pTotal : d.pYearly;
+  return isTotal ? d.eTotal : d.eYearly;
+}
+
+function update() {
+  const d = calc();
+  const isTotal = view === 'total';
+
+  // Sort by cost
+  const sorted = [...CARS].sort((a,b) => getTotal(d,a.key,isTotal) - getTotal(d,b.key,isTotal));
+  const winnerKey = sorted[0].key;
+
+  // Render car cards
+  document.getElementById('cars').innerHTML = CARS.map(car => {
+    const isWinner = car.key === winnerKey && isTotal;
+    const total = getTotal(d, car.key, isTotal);
+    const rows = makeRows(d, car.key, isTotal);
+    return `
+      <div class="car ${isWinner ? 'winner' : ''}" style="${isWinner ? `--win-c:${car.winC}` : ''}">
+        <div class="car-top">
+          <div class="car-icon" style="background:${car.bg}">${car.icon}</div>
+          ${isWinner ? `<span class="badge" style="background:${car.bg};color:${car.color};border:1px solid ${car.bd}">Halvin</span>` : ''}
+        </div>
+        <div class="car-title">${car.label}</div>
+        <div class="car-sub" style="color:${car.color}">${car.sub}</div>
+        <div style="margin-top:12px">
+          ${rows.map(r=>`<div class="row"><span class="r-label">${r[0]}</span><span class="r-val">${r[1]}</span></div>`).join('')}
+          <div class="total-row" style="color:${car.color}"><span>Yhteensä</span><span>${fmt(total)}</span></div>
+        </div>
+      </div>`;
+  }).join('');
+
+  // Ranking pills
+  document.getElementById('ranking-wrap').innerHTML = `
+    <div style="margin:0.5rem 0 0.75rem">
+      <div class="section-label" style="margin-top:0">Järjestys kustannusten mukaan</div>
+      <div class="ranking">
+        ${sorted.map((car,i) => `
+          <div class="rank-pill">
+            <div class="rank-num">${i+1}</div>
+            <span style="color:${car.color}">${car.label}</span>
+            <span style="color:var(--muted);font-weight:400">${fmt(getTotal(d,car.key,isTotal))}</span>
+          </div>`).join('')}
+      </div>
+    </div>`;
+
+  // Winner bar — cheapest vs most expensive
+  const cheapest = sorted[0];
+  const priciest = sorted[sorted.length-1];
+  const diff = getTotal(d, priciest.key, isTotal) - getTotal(d, cheapest.key, isTotal);
+  const diffYr = isTotal ? diff / d.yrs : diff;
+  document.getElementById('winner-bar').innerHTML = `
+    <div class="winner-bar" style="background:${cheapest.bg};border:1px solid ${cheapest.bd}">
+      <div>
+        <div class="wb-label" style="color:${cheapest.color}">${cheapest.label} on halvin vaihtoehto</div>
+        <div class="wb-sub">Säästää ${isTotal ? 'koko omistusaikana' : 'vuodessa'} verrattuna kalleimpaan</div>
+      </div>
+      <div class="wb-nums">
+        <div class="wb-yr" style="color:${cheapest.color}">−${fmt(diff)}</div>
+        <div class="wb-mo">${isTotal ? `(n. ${fmt(Math.round(diff/d.yrs))}/v)` : `(n. ${fmt(Math.round(diff/12))}/kk)`}</div>
+      </div>
+    </div>`;
+
+  // Warn
+  const totalKm = Math.round(d.km * d.yrs / 1000) * 1000;
+  document.getElementById('warn-box').innerHTML = `
+    <div class="warn-box">⚠️ <strong>Korjausriski:</strong> ${totalKm.toLocaleString('fi-FI')} km:n jälkeen ${d.yrs} vuodessa polttoaineautojen huolto- ja korjauskustannukset voivat ylittää arvion. Varaa budjettiin puskuria yllättäville korjauksille.</div>`;
+
+  renderChart(d);
+}
+
+function renderChart(d) {
+  if (chartInst) chartInst.destroy();
+  chartInst = new Chart(document.getElementById('lineChart'), {
+    type: 'line',
+    data: {
+      labels: d.yearArr.map(y => y === 0 ? 'Osto' : y + 'v'),
+      datasets: [
+        { label:'Dieselauto', data: d.dCum, borderColor:'#c45e1a', backgroundColor:'rgba(196,94,26,0.06)', fill:true, borderWidth:2.5, pointRadius:0, tension:0.3 },
+        { label:'Bensa-auto', data: d.pCum, borderColor:'#2563c4', backgroundColor:'rgba(37,99,196,0.06)', fill:true, borderWidth:2.5, pointRadius:0, tension:0.3 },
+        { label:'Sähköauto',  data: d.eCum, borderColor:'#0f8f64', backgroundColor:'rgba(15,143,100,0.06)', fill:true, borderWidth:2.5, pointRadius:0, tension:0.3 },
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins: {
+        legend: { display:false },
+        tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + Math.round(ctx.parsed.y).toLocaleString('fi-FI') + ' €' } }
+      },
+      scales: {
+        x: { grid:{ color:'rgba(0,0,0,0.04)' }, ticks:{ color:'#7a7869', font:{size:11}, maxTicksLimit:8 } },
+        y: { grid:{ color:'rgba(0,0,0,0.04)' }, ticks:{ color:'#7a7869', font:{size:11}, callback: v => (v/1000).toFixed(0)+'k €' } }
+      }
+    }
+  });
+}
+
+document.querySelectorAll('input[type=range]').forEach(el => {
+  el.addEventListener('input', () => {
+    const id = el.id, v = +el.value;
+    const labels = {
+      'km':          v.toLocaleString('fi-FI') + ' km/v',
+      'years':       v + ' vuotta',
+      'diesel':      fi(v) + ' €/l',
+      'petrol':      fi(v) + ' €/l',
+      'elec':        fi(v) + ' €/kWh',
+      'dprice':      v.toLocaleString('fi-FI') + ' €',
+      'pprice':      v.toLocaleString('fi-FI') + ' €',
+      'evprice':     v.toLocaleString('fi-FI') + ' €',
+      'dcons':       fi(v,1) + ' l/100km',
+      'pcons':       fi(v,1) + ' l/100km',
+      'carpayment':  v === 0 ? '0 €/kk' : v.toLocaleString('fi-FI') + ' €/kk',
+    };
+    if (labels[id]) document.getElementById(id+'-val').textContent = labels[id];
+    update();
+  });
+});
+
+update();
+</script>
+</body>
+</html>
